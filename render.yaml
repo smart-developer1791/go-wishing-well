@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: go-wishing-well
+    env: go
+    plan: free
+    buildCommand: |
+      if [ ! -f go.mod ]; then
+        go mod init wishing-well
+      fi
+      go mod tidy
+      go build -o wishing-well .
+    startCommand: ./wishing-well

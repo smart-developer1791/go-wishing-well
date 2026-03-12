@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wishing Well</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <style>
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      @keyframes float-up {
+        0% {
+          transform: translateY(0) scale(1);
+          opacity: 0.8;
+        }
+        100% {
+          transform: translateY(-100px) scale(0.5);
+          opacity: 0;
+        }
+      }
+      @keyframes coin-fall {
+        0% {
+          transform: translateY(-200px) rotateY(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(80px) rotateY(1080deg);
+          opacity: 0.3;
+        }
+      }
+      @keyframes splash {
+        0% {
+          transform: scale(0);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(2);
+          opacity: 0;
+        }
+      }
+      @keyframes ripple {
+        0% {
+          transform: scale(0.5);
+          opacity: 0.8;
+        }
+        100% {
+          transform: scale(2.5);
+          opacity: 0;
+        }
+      }
+      @keyframes glow-pulse {
+        0%,
+        100% {
+          filter: drop-shadow(0 0 8px currentColor);
+        }
+        50% {
+          filter: drop-shadow(0 0 20px currentColor);
+        }
+      }
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+      .animate-twinkle {
+        animation: twinkle var(--duration, 2s) ease-in-out infinite;
+      }
+      .animate-float-up {
+        animation: float-up 3s ease-out forwards;
+      }
+      .animate-coin-fall {
+        animation: coin-fall 1.2s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+      }
+      .animate-splash {
+        animation: splash 0.6s ease-out forwards;
+      }
+      .animate-ripple {
+        animation: ripple 1.5s ease-out forwards;
+      }
+      .animate-glow {
+        animation: glow-pulse 2s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 overflow-x-hidden"
+  >
+    <div
+      x-data="wishingWell()"
+      class="relative min-h-screen flex flex-col items-center justify-center p-4"
+    >
+      <!-- Stars Background -->
+      <div
+        class="absolute inset-0 w-full h-full pointer-events-none overflow-hidden"
+      >
+        <template x-for="star in stars" :key="star.id">
+          <span
+            class="absolute rounded-full bg-white/80 animate-twinkle"
+            :style="'left: ' + star.x + '%; top: ' + star.y + '%; width: ' + (star.size * 2) + 'px; height: ' + (star.size * 2) + 'px; --duration: ' + star.duration + 's; animation-delay: ' + star.delay + 's; box-shadow: 0 0 ' + (star.size * 8) + 'px rgba(255, 255, 255, 0.7)'"
+          ></span>
+        </template>
+      </div>
+
+      <!-- Floating Sparkles Container -->
+      <div class="absolute inset-0 pointer-events-none overflow-hidden">
+        <template x-for="sparkle in sparkles" :key="sparkle.id">
+          <div
+            class="absolute animate-float-up"
+            :style="'left: ' + sparkle.x + '%; bottom: 20%; animation-delay: ' + sparkle.delay + 's'"
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              :class="sparkle.color"
+            >
+              <path
+                d="M6 0L7 4.5L12 6L7 7.5L6 12L5 7.5L0 6L5 4.5Z"
+                fill="currentColor"
+                opacity="0.6"
+              />
+            </svg>
+          </div>
+        </template>
+      </div>
+
+      <!-- Header -->
+      <header class="relative z-10 text-center mb-8">
+        <h1
+          class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 mb-2"
+        >
+          Wishing Well
+        </h1>
+        <p class="text-indigo-300/80 text-sm md:text-base">
+          Toss a coin, make a wish
+        </p>
+        <div
+          class="mt-3 flex items-center justify-center gap-2 text-amber-400/70 text-sm"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+          <span x-text="totalWishes + ' wishes in the well'"></span>
+        </div>
+      </header>
+
+      <!-- Well SVG -->
+      <div class="relative w-80 h-64 md:w-96 md:h-72">
+        <svg viewBox="0 0 400 300" class="w-full h-full">
+          <defs>
+            <!-- Stone gradient -->
+            <linearGradient id="stoneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4a5568" />
+              <stop offset="50%" stop-color="#2d3748" />
+              <stop offset="100%" stop-color="#1a202c" />
+            </linearGradient>
+            <!-- Water gradient -->
+            <radialGradient id="waterGrad" cx="50%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#1e3a5f" />
+              <stop offset="100%" stop-color="#0c1929" />
+            </radialGradient>
+            <!-- Roof gradient -->
+            <linearGradient id="roofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#8b4513" />
+              <stop offset="100%" stop-color="#5d3a1a" />
+            </linearGradient>
+            <!-- Glow -->
+            <filter id="wellGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Well Base (stone circle) -->
+          <ellipse
+            cx="200"
+            cy="220"
+            rx="120"
+            ry="40"
+            fill="url(#stoneGrad)"
+            stroke="#1a202c"
+            stroke-width="2"
+          />
+
+          <!-- Well Inner Wall -->
+          <path
+            d="M80 220 Q80 180 100 160 L300 160 Q320 180 320 220"
+            fill="url(#stoneGrad)"
+            stroke="#1a202c"
+            stroke-width="1"
+          />
+
+          <!-- Water Surface -->
+          <ellipse
+            cx="200"
+            cy="200"
+            rx="90"
+            ry="30"
+            fill="url(#waterGrad)"
+            filter="url(#wellGlow)"
+          >
+            <animate
+              attributeName="ry"
+              values="30;32;30"
+              dur="3s"
+              repeatCount="indefinite"
+            />
+          </ellipse>
+
+          <!-- Stone bricks pattern -->
+          <g fill="none" stroke="#1a202c" stroke-width="0.5" opacity="0.5">
+            <rect x="90" y="170" width="30" height="15" rx="2" />
+            <rect x="125" y="170" width="35" height="15" rx="2" />
+            <rect x="165" y="170" width="30" height="15" rx="2" />
+            <rect x="200" y="170" width="35" height="15" rx="2" />
+            <rect x="240" y="170" width="30" height="15" rx="2" />
+            <rect x="275" y="170" width="30" height="15" rx="2" />
+          </g>
+
+          <!-- Left Post -->
+          <rect
+            x="85"
+            y="80"
+            width="15"
+            height="140"
+            fill="url(#stoneGrad)"
+            rx="2"
+          />
+
+          <!-- Right Post -->
+          <rect
+            x="300"
+            y="80"
+            width="15"
+            height="140"
+            fill="url(#stoneGrad)"
+            rx="2"
+          />
+
+          <!-- Roof -->
+          <path
+            d="M70 85 L200 30 L330 85 Z"
+            fill="url(#roofGrad)"
+            stroke="#3d2314"
+            stroke-width="2"
+          />
+          <path
+            d="M75 85 L200 35 L325 85"
+            fill="none"
+            stroke="#a0522d"
+            stroke-width="1"
+            opacity="0.5"
+          />
+
+          <!-- Rope -->
+          <path
+            d="M200 50 Q200 100 200 150"
+            stroke="#c9a86c"
+            stroke-width="3"
+            fill="none"
+            stroke-dasharray="5,3"
+          >
+            <animate
+              attributeName="d"
+              values="M200 50 Q195 100 200 150;M200 50 Q205 100 200 150;M200 50 Q195 100 200 150"
+              dur="4s"
+              repeatCount="indefinite"
+            />
+          </path>
+
+          <!-- Bucket -->
+          <g transform="translate(180, 140)">
+            <path
+              d="M0 10 L5 0 L35 0 L40 10 L38 30 Q20 35 2 30 Z"
+              fill="#8b7355"
+              stroke="#5d4e37"
+              stroke-width="1"
+            />
+            <ellipse cx="20" cy="10" rx="18" ry="5" fill="#6b5344" />
+            <path
+              d="M5 5 Q20 -5 35 5"
+              stroke="#5d4e37"
+              stroke-width="2"
+              fill="none"
+            />
+          </g>
+
+          <!-- Mystical glow from well -->
+          <ellipse
+            cx="200"
+            cy="190"
+            rx="60"
+            ry="20"
+            fill="#6366f1"
+            opacity="0.15"
+          >
+            <animate
+              attributeName="opacity"
+              values="0.1;0.2;0.1"
+              dur="3s"
+              repeatCount="indefinite"
+            />
+          </ellipse>
+        </svg>
+
+        <!-- Coin Animation Layer -->
+        <div
+          x-show="showCoin"
+          x-transition
+          class="absolute top-0 left-1/2 -translate-x-1/2 animate-coin-fall"
+        >
+          <svg width="40" height="40" viewBox="0 0 40 40">
+            <defs>
+              <linearGradient
+                :id="'coinGrad'"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" :stop-color="coinColors[coinType].light" />
+                <stop offset="50%" :stop-color="coinColors[coinType].main" />
+                <stop offset="100%" :stop-color="coinColors[coinType].dark" />
+              </linearGradient>
+            </defs>
+            <circle
+              cx="20"
+              cy="20"
+              r="18"
+              :fill="'url(#coinGrad)'"
+              stroke="#000"
+              stroke-width="1"
+              opacity="0.3"
+            />
+            <circle
+              cx="20"
+              cy="20"
+              r="14"
+              fill="none"
+              :stroke="coinColors[coinType].light"
+              stroke-width="1"
+              opacity="0.5"
+            />
+            <text
+              x="20"
+              y="25"
+              text-anchor="middle"
+              fill="#fff"
+              font-size="12"
+              opacity="0.7"
+            >
+              W
+            </text>
+          </svg>
+        </div>
+
+        <!-- Splash Effect -->
+        <div
+          x-show="showSplash"
+          class="absolute bottom-16 left-1/2 -translate-x-1/2"
+        >
+          <svg
+            width="100"
+            height="60"
+            viewBox="0 0 100 60"
+            class="animate-splash"
+          >
+            <ellipse
+              cx="50"
+              cy="30"
+              rx="40"
+              ry="15"
+              fill="none"
+              stroke="#6366f1"
+              stroke-width="2"
+              opacity="0.8"
+            />
+          </svg>
+        </div>
+
+        <!-- Ripple Effects -->
+        <template x-for="ripple in ripples" :key="ripple.id">
+          <div
+            class="absolute bottom-20 left-1/2 -translate-x-1/2 animate-ripple"
+            :style="'animation-delay: ' + ripple.delay + 's'"
+          >
+            <svg width="80" height="40" viewBox="0 0 80 40">
+              <ellipse
+                cx="40"
+                cy="20"
+                rx="35"
+                ry="12"
+                fill="none"
+                stroke="#818cf8"
+                stroke-width="1"
+              />
+            </svg>
+          </div>
+        </template>
+      </div>
+
+      <!-- Wish Form -->
+      <div class="relative z-10 w-full max-w-md mt-8 px-4">
+        <form @submit.prevent="submitWish()" class="space-y-4">
+          <!-- Wish Input -->
+          <div class="relative">
+            <textarea
+              x-model="wishText"
+              @input="validateWish()"
+              placeholder="Close your eyes and make a wish..."
+              rows="3"
+              maxlength="500"
+              class="w-full px-4 py-3 bg-slate-800/50 border border-indigo-500/30 rounded-xl text-indigo-100 placeholder-indigo-400/50 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 resize-none backdrop-blur-sm transition-all duration-300"
+              :class="{'border-red-500/50': error, 'border-green-500/50': wishText.length >= 3 && !error}"
+            ></textarea>
+            <div
+              class="absolute bottom-2 right-3 text-xs"
+              :class="wishText.length > 450 ? 'text-amber-400' : 'text-indigo-400/50'"
+            >
+              <span x-text="wishText.length"></span>/500
+            </div>
+          </div>
+
+          <!-- Error Message -->
+          <div
+            x-show="error"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 transform -translate-y-2"
+            x-transition:enter-end="opacity-100 transform translate-y-0"
+            class="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 px-3 py-2 rounded-lg"
+          >
+            <svg
+              class="w-4 h-4 flex-shrink-0"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <span x-text="error"></span>
+          </div>
+
+          <!-- Coin Selection -->
+          <div class="flex items-center justify-center gap-3">
+            <span class="text-indigo-300/70 text-sm">Choose your coin:</span>
+            <template x-for="type in ['gold', 'silver', 'copper']" :key="type">
+              <button
+                type="button"
+                @click="coinType = type"
+                class="w-10 h-10 rounded-full border-2 transition-all duration-300 flex items-center justify-center"
+                :class="{
+                                'border-amber-400 scale-110 shadow-lg shadow-amber-500/30': coinType === type && type === 'gold',
+                                'border-slate-300 scale-110 shadow-lg shadow-slate-300/30': coinType === type && type === 'silver',
+                                'border-orange-600 scale-110 shadow-lg shadow-orange-500/30': coinType === type && type === 'copper',
+                                'border-transparent opacity-50 hover:opacity-80': coinType !== type
+                            }"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24">
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    :fill="coinColors[type].main"
+                  />
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="7"
+                    fill="none"
+                    :stroke="coinColors[type].light"
+                    stroke-width="1"
+                  />
+                </svg>
+              </button>
+            </template>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            :disabled="isSubmitting || wishText.length < 3"
+            class="w-full py-3 px-6 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:from-slate-600 disabled:to-slate-700 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-indigo-500/25"
+          >
+            <span
+              x-show="!isSubmitting"
+              class="flex items-center justify-center gap-2"
+            >
+              <svg
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v12M6 12h12" />
+              </svg>
+              Toss Coin
+            </span>
+            <span
+              x-show="isSubmitting"
+              class="flex items-center justify-center gap-2"
+            >
+              <svg
+                class="w-5 h-5 animate-spin"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" stroke-dasharray="30 70" />
+              </svg>
+              Making wish...
+            </span>
+          </button>
+        </form>
+
+        <!-- Discover Random Wish -->
+        <div class="mt-6 text-center">
+          <button
+            @click="fetchRandomWish()"
+            :disabled="isFetching"
+            class="text-indigo-300/70 hover:text-indigo-200 text-sm flex items-center justify-center gap-2 mx-auto transition-colors duration-300"
+          >
+            <svg
+              class="w-4 h-4"
+              :class="{'animate-spin': isFetching}"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M21 12a9 9 0 11-3-6.7" />
+              <path d="M21 4v4h-4" />
+            </svg>
+            Discover a wish from the well
+          </button>
+        </div>
+
+        <!-- Random Wish Display -->
+        <div
+          x-show="randomWish"
+          x-transition:enter="transition ease-out duration-500"
+          x-transition:enter-start="opacity-0 transform translate-y-4"
+          x-transition:enter-end="opacity-100 transform translate-y-0"
+          class="mt-4 p-4 bg-slate-800/30 backdrop-blur-sm border border-indigo-500/20 rounded-xl"
+        >
+          <div class="flex items-start gap-3">
+            <svg
+              class="w-6 h-6 text-indigo-400 flex-shrink-0 mt-0.5"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <circle cx="12" cy="12" r="10" />
+            </svg>
+            <div>
+              <p
+                class="text-indigo-100 italic"
+                x-text="'&quot;' + (randomWish?.text ?? '') + '&quot;'"
+              ></p>
+              <p
+                class="text-indigo-400/50 text-xs mt-2"
+                x-text="formatDate(randomWish?.created_at)"
+              ></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success Message -->
+        <div
+          x-show="successMessage"
+          x-transition:enter="transition ease-out duration-300"
+          x-transition:leave="transition ease-in duration-200"
+          class="mt-4 flex items-center gap-2 text-green-400 text-sm bg-green-500/10 px-4 py-3 rounded-xl justify-center"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <span x-text="successMessage"></span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="relative z-10 mt-auto pt-8 pb-4 text-center">
+        <p class="text-indigo-400/40 text-xs">Made with magic and hope</p>
+      </footer>
+    </div>
+
+    <script>
+      function wishingWell() {
+        return {
+          wishText: "",
+          coinType: "gold",
+          error: "",
+          isSubmitting: false,
+          isFetching: false,
+          showCoin: false,
+          showSplash: false,
+          randomWish: null,
+          successMessage: "",
+          totalWishes: Number("{{ .TotalWishes }}"),
+          ripples: [],
+
+          coinColors: {
+            gold: { light: "#fcd34d", main: "#f59e0b", dark: "#b45309" },
+            silver: { light: "#e2e8f0", main: "#94a3b8", dark: "#475569" },
+            copper: { light: "#fdba74", main: "#c2410c", dark: "#7c2d12" },
+          },
+
+          stars: Array.from({ length: 50 }, (_, i) => ({
+            id: i,
+            x: Math.random() * 100,
+            y: Math.random() * 60,
+            size: Math.random() * 2 + 0.5,
+            duration: Math.random() * 3 + 2,
+            delay: Math.random() * 5,
+          })),
+
+          sparkles: Array.from({ length: 8 }, (_, i) => ({
+            id: i,
+            x: 40 + Math.random() * 20,
+            delay: i * 0.5,
+            color: ["text-amber-400", "text-indigo-400", "text-purple-400"][
+              i % 3
+            ],
+          })),
+
+          validateWish() {
+            this.error = "";
+            if (this.wishText.length > 0 && this.wishText.length < 3) {
+              this.error = "Your wish needs at least 3 characters";
+            }
+          },
+
+          async submitWish() {
+            this.error = "";
+            this.successMessage = "";
+
+            if (this.wishText.trim().length < 3) {
+              this.error =
+                "Please write a meaningful wish (at least 3 characters)";
+              return;
+            }
+
+            this.isSubmitting = true;
+
+            try {
+              const response = await fetch("/api/wish", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  text: this.wishText.trim(),
+                  coin_type: this.coinType,
+                }),
+              });
+
+              const data = await response.json();
+
+              if (!data.success) {
+                this.error = data.error || "Something went wrong";
+                return;
+              }
+
+              // Trigger animations
+              this.showCoin = true;
+
+              setTimeout(() => {
+                this.showCoin = false;
+                this.showSplash = true;
+                this.triggerRipples();
+              }, 1200);
+
+              setTimeout(() => {
+                this.showSplash = false;
+              }, 1800);
+
+              this.totalWishes = data.totalWishes;
+              this.wishText = "";
+              this.successMessage = "Your wish has been cast into the well!";
+
+              setTimeout(() => {
+                this.successMessage = "";
+              }, 4000);
+            } catch (err) {
+              this.error = "Failed to send wish. Please try again.";
+            } finally {
+              this.isSubmitting = false;
+            }
+          },
+
+          triggerRipples() {
+            this.ripples = [
+              { id: 1, delay: 0 },
+              { id: 2, delay: 0.3 },
+              { id: 3, delay: 0.6 },
+            ];
+            setTimeout(() => {
+              this.ripples = [];
+            }, 2500);
+          },
+
+          async fetchRandomWish() {
+            this.isFetching = true;
+            this.error = "";
+
+            try {
+              const response = await fetch("/api/random");
+              const data = await response.json();
+
+              if (!data.success) {
+                this.error = data.error || "No wishes found";
+                this.randomWish = null;
+                return;
+              }
+
+              this.randomWish = data.wish;
+            } catch (err) {
+              this.error = "Failed to fetch wish";
+            } finally {
+              this.isFetching = false;
+            }
+          },
+
+          formatDate(dateStr) {
+            if (!dateStr) return "";
+            const date = new Date(dateStr);
+            return date.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            });
+          },
+        };
+      }
+    </script>
+  </body>
+</html>
